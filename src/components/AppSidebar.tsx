@@ -1,5 +1,6 @@
-import { LayoutDashboard, CheckSquare, MessageSquare, Clock } from 'lucide-react';
+import { LayoutDashboard, CheckSquare, MessageSquare, Clock, LogOut } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
+import { useApp } from '@/lib/app-context';
 import {
   Sidebar,
   SidebarContent,
@@ -20,16 +21,15 @@ const navItems = [
 
 export function AppSidebar() {
   const { state } = useSidebar();
+  const { currentUser, logout } = useApp();
   const collapsed = state === 'collapsed';
 
   return (
     <Sidebar collapsible="icon">
       <SidebarContent>
         <div className="px-4 py-5 flex items-center gap-2 border-b border-border">
-          <div className="w-7 h-7 rounded bg-primary flex items-center justify-center flex-shrink-0">
-            <span className="text-primary-foreground font-bold text-sm font-mono">F</span>
-          </div>
-          {!collapsed && <span className="font-semibold text-foreground text-sm tracking-tight">Flamedesk</span>}
+          <img src="/WhatsApp Image 2026-03-20 at 00.37.08.jpeg" alt="ptatya" className="w-7 h-7 rounded object-cover flex-shrink-0" />
+          {!collapsed && <span className="font-semibold text-foreground text-[20.4px] tracking-tight">PTAYA</span>}
         </div>
         <SidebarGroup>
           <SidebarGroupContent>
@@ -57,12 +57,15 @@ export function AppSidebar() {
           <div className="mt-auto px-4 py-4 border-t border-border">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
-                <span className="text-primary text-xs font-mono font-bold">A</span>
+                <span className="text-primary text-xs font-mono font-bold">{currentUser?.name?.charAt(0).toUpperCase() || '?'}</span>
               </div>
-              <div className="text-xs">
-                <p className="text-foreground font-medium">Admin User</p>
-                <p className="text-muted-foreground">admin</p>
+              <div className="text-xs flex-1">
+                <p className="text-foreground font-medium">{currentUser?.name}</p>
+                <p className="text-muted-foreground">{currentUser?.role}</p>
               </div>
+              <button onClick={logout} className="text-muted-foreground hover:text-foreground transition-colors" title="Sair">
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           </div>
         )}

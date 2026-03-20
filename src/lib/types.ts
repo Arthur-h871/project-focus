@@ -1,10 +1,12 @@
 export type UserRole = 'admin' | 'user';
 
 export interface User {
-  id: string;
+  id: number;
   name: string;
+  email: string;
   role: UserRole;
   avatar?: string;
+  created_at?: string;
 }
 
 export type TaskStatus = 'unassigned' | 'in_progress' | 'completed';
@@ -12,27 +14,30 @@ export type TaskStatus = 'unassigned' | 'in_progress' | 'completed';
 export type TaskTag = 'backend' | 'frontend' | 'design' | 'documentation' | 'devops' | 'bug';
 
 export interface Task {
-  id: string;
+  id: number;
   name: string;
   status: TaskStatus;
+  pin?: boolean;
   tags: TaskTag[];
-  assignee?: string;
-  createdAt: string;
+  assignee_id?: number | null;
+  assignee_name?: string;
+  created_at: string;
   description?: string;
 }
 
 export interface ChatMessage {
-  id: string;
-  userId: string;
-  userName: string;
+  id: number;
+  user_id: number;
+  user_name: string;
   content: string;
   timestamp: string;
+  task_id?: number | null;
 }
 
 export interface WorkLog {
-  id: string;
-  userId: string;
-  userName: string;
+  id: number;
+  user_id: number;
+  user_name: string;
   hours: number;
   description: string;
   date: string;

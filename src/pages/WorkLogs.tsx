@@ -4,23 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Clock } from 'lucide-react';
+import { Plus, Clock, Trash2 } from 'lucide-react';
 
 export default function WorkLogs() {
-  const { workLogs, addWorkLog, currentUser } = useApp();
+  const { workLogs, addWorkLog, deleteWorkLog, currentUser } = useApp();
   const [createOpen, setCreateOpen] = useState(false);
   const [hours, setHours] = useState('');
   const [desc, setDesc] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
-  const isAdmin = currentUser.role === 'admin';
+  const isAdmin = currentUser?.role === 'admin';
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!hours || !desc.trim()) return;
-    addWorkLog({
-      id: `w${Date.now()}`,
-      userId: currentUser.id,
-      userName: currentUser.name,
+    await addWorkLog({
       hours: parseFloat(hours),
       description: desc.trim(),
       date,
@@ -32,17 +29,23 @@ export default function WorkLogs() {
 
   // Group by user
   const grouped = workLogs.reduce<Record<string, typeof workLogs>>((acc, log) => {
-    (acc[log.userName] ||= []).push(log);
+    (acc[log.user_name] ||= []).push(log);
     return acc;
   }, {});
 
   const userTotals = Object.entries(grouped).map(([name, logs]) => ({
     name,
-    total: logs.reduce((s, l) => s + l.hours, 0),
+    total: logs.reduce((s, l) => s + Number(l.hours), 0),
     logs: logs.sort((a, b) => b.date.localeCompare(a.date)),
   })).sort((a, b) => b.total - a.total);
 
-  const displayLogs = isAdmin ? userTotals : userTotals.filter(u => u.name === currentUser.name);
+  const displayLogs = isAdmin ? userTotals : userTotals.filter(u => u.name === currentUser?.name);
+
+  const formatLogDate = (value: string) => {
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return value;
+    return parsed.toLocaleDateString();
+  };
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -106,10 +109,26 @@ export default function WorkLogs() {
             </div>
             <div className="divide-y divide-border">
               {logs.map(log => (
-                <div key={log.id} className="px-4 py-3 flex items-start gap-4">
-                  <span className="text-xs font-mono text-muted-foreground whitespace-nowrap w-20">{log.date}</span>
-                  <span className="text-xs font-mono text-primary w-10">{log.hours}h</span>
-                  <p className="text-sm text-secondary-foreground">{log.description}</p>
+                <div key={log.id} className="px-4 py-3 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
+                      {formatLogDate(String(log.date))}
+                    </span>
+                    <span className="text-xs font-mono text-primary whitespace-nowrap">
+                      {Number(log.hours)}h
+                    </span>
+                    {(isAdmin || log.user_id === currentUser?.id) && (
+                      <button
+                        onClick={() => deleteWorkLog(log.id)}
+                        className="text-muted-foreground hover:text-destructive transition-colors ml-auto shrink-0"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-sm text-secondary-foreground break-words whitespace-pre-wrap">
+                    {log.description}
+                  </p>
                 </div>
               ))}
             </div>

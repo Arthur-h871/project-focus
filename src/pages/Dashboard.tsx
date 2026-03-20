@@ -8,7 +8,7 @@ export default function Dashboard() {
   const totalTasks = tasks.length;
   const completed = tasks.filter(t => t.status === 'completed').length;
   const inProgress = tasks.filter(t => t.status === 'in_progress').length;
-  const totalHours = workLogs.reduce((s, l) => s + l.hours, 0);
+  const totalHours = workLogs.reduce((s, l) => s + Number(l.hours), 0);
 
   const stats = [
     { label: 'Total Tasks', value: totalTasks, icon: CheckSquare },
@@ -18,10 +18,9 @@ export default function Dashboard() {
   ];
 
   const userHours = users
-    .filter(u => u.role === 'user')
     .map(u => ({
       ...u,
-      hours: workLogs.filter(l => l.userId === u.id).reduce((s, l) => s + l.hours, 0),
+      hours: workLogs.filter(l => l.user_id === u.id).reduce((s, l) => s + Number(l.hours), 0),
     }))
     .sort((a, b) => b.hours - a.hours);
 
